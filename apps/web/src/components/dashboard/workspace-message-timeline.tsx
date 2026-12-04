@@ -714,7 +714,12 @@ export const MessageTimeline = memo(function MessageTimeline({
   // Talk stays whole; activity and superseded reports fold into one row per
   // run of the same Instance (docs/design/conversation-activity.md §4.1).
   const supersessions = useChannelSupersessions(channel?.id, token, timeline);
-  const rows = useMemo(() => buildConversationRows(timeline, supersessions), [timeline, supersessions]);
+  // A recalled message leaves no trace: a "This message was recalled." stub
+  // only adds noise to the live document.
+  const rows = useMemo(
+    () => buildConversationRows(timeline.filter((message) => !message.recalledAt), supersessions),
+    [timeline, supersessions],
+  );
   const [expandedFolds, setExpandedFolds] = useState<{ channelId?: string; ids: ReadonlySet<string> }>(
     () => ({ ids: new Set() }),
   );
